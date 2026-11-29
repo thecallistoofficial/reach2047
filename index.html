@@ -508,6 +508,21 @@ th{background:var(--surface-2);color:var(--ink-2);font-weight:700;letter-spacing
 .tourbar .btn-primary{background:#FFFFFF;color:var(--head)}
 .tourbar .btn-primary:hover{background:#E6ECF5}
 .tourbar .btn-line,.tourbar .btn-quiet{color:#FFFFFF;border-color:rgba(255,255,255,.75)}
+
+/* ward picker and the all-wards board */
+.wardpick{display:inline-flex;align-items:center;gap:6px 10px;flex-wrap:wrap;min-width:0}
+.wardpick label{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.875rem;color:var(--ink-2)}
+.wardpick select{width:auto;max-width:100%;min-height:38px;padding:6px 10px;font-weight:600}
+.dlcta{display:flex;gap:12px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-left:4px solid var(--saffron)}
+.dlfilters{display:grid;gap:12px;grid-template-columns:minmax(0,2fr) minmax(0,1.5fr) minmax(0,1fr)}
+@media (max-width:760px){.dlfilters{grid-template-columns:1fr}}
+.tablewrap{position:relative}
+.dltable th,.dltable td{padding:9px 10px}
+.dltable th{white-space:normal;vertical-align:bottom;line-height:1.3}
+.dltable td:nth-child(2){white-space:normal;min-width:160px}
+.dltable td.bar{min-width:130px}
+.dltable td:last-child{text-align:right}
+.dltable tr.me td{background:var(--accent-soft)}
 </style>
 </head>
 <body>
@@ -543,6 +558,7 @@ th{background:var(--surface-2);color:var(--ink-2);font-weight:700;letter-spacing
       <li><a href="#points" data-view="points"><span data-icon="leaf"></span><span data-i18n="nav_points">Green Points</span></a></li>
       <li><a href="#force" data-view="force"><span data-icon="users"></span><span data-i18n="nav_force">Civic Force</span></a></li>
       <li><a href="#board" data-view="board"><span data-icon="chart"></span><span data-i18n="nav_board">Ward board</span></a></li>
+      <li><a href="#delhi" data-view="delhi"><span data-icon="grid"></span><span data-i18n="nav_delhi">All wards</span></a></li>
     </ul></div>
   </nav>
 </header>
@@ -555,7 +571,8 @@ th{background:var(--surface-2);color:var(--ink-2);font-weight:700;letter-spacing
   <div class="hero">
     <div class="hero-main">
       <div class="area">
-        <span class="pill"><span data-icon="pin"></span><span id="area-name">Ward 13 · Mukherjee Nagar, Delhi (demo)</span></span>
+        <span class="pill" id="area-pill" hidden><span data-icon="pin"></span><span id="area-name"></span></span>
+        <div class="wardpick" id="ward-pick"><label for="ward-sel"><span data-icon="pin"></span><span data-i18n="ward_label">Your ward</span></label><select id="ward-sel"></select></div>
         <div class="seg" role="group" aria-label="Area type" data-i18n-aria="mode_label">
           <button type="button" data-mode="urban" aria-pressed="true" data-i18n="mode_urban">City ward</button>
           <button type="button" data-mode="rural" aria-pressed="false" data-i18n="mode_rural">Village</button>
@@ -563,6 +580,7 @@ th{background:var(--surface-2);color:var(--ink-2);font-weight:700;letter-spacing
       </div>
       <h1 id="h-home" data-read data-i18n="home_h1">Report it once. REACH finds who owns it.</h1>
       <p class="lead" data-read data-i18n="home_lead">One app for every ward and Gram Panchayat.</p>
+      <p class="hint" id="ward-facts"></p>
       <div class="row">
         <a class="btn btn-primary" href="#report"><span data-icon="alert"></span><span data-i18n="btn_report">Report a problem</span></a>
         <a class="btn btn-line" href="#track"><span data-icon="search"></span><span data-i18n="btn_track">Track a complaint</span></a>
@@ -581,6 +599,8 @@ th{background:var(--surface-2);color:var(--ink-2);font-weight:700;letter-spacing
   </div>
 
   <div class="stats" id="home-stats"></div>
+
+  <div class="card dlcta" id="dl-cta"><div class="stack" style="gap:4px;flex:1 1 320px"><b data-i18n="dl_cta_t">All 250 wards of Delhi</b><span class="hint" data-i18n="dl_cta_d"></span></div><a class="btn btn-line" href="#delhi"><span data-icon="grid"></span><span data-i18n="dl_cta_btn">See all wards</span></a></div>
 
   <div class="stack">
     <h2 data-i18n="home_do">What you can do</h2>
@@ -700,6 +720,7 @@ th{background:var(--surface-2);color:var(--ink-2);font-weight:700;letter-spacing
 <!-- MAP -->
 <section class="view" id="v-map" data-view="map" aria-labelledby="h-map" hidden>
   <div class="head">
+    <p class="eyebrow area-eyebrow"></p>
     <h1 id="h-map" data-read data-i18n="map_h1">Who owns this?</h1>
     <p class="lead" data-read data-i18n="map_lead">Every road, drain and streetlight has a record on this map.</p>
   </div>
@@ -718,6 +739,7 @@ th{background:var(--surface-2);color:var(--ink-2);font-weight:700;letter-spacing
 <!-- PG -->
 <section class="view" id="v-pg" data-view="pg" aria-labelledby="h-pg" hidden>
   <div class="head">
+    <p class="eyebrow area-eyebrow"></p>
     <h1 id="h-pg" data-read data-i18n="pg_h1">Check a PG before you rent</h1>
     <p class="lead" data-read data-i18n="pg_lead">Every PG and hostel must share this report with tenants.</p>
   </div>
@@ -743,6 +765,7 @@ th{background:var(--surface-2);color:var(--ink-2);font-weight:700;letter-spacing
 <!-- FORCE -->
 <section class="view" id="v-force" data-view="force" aria-labelledby="h-force" hidden>
   <div class="head">
+    <p class="eyebrow area-eyebrow"></p>
     <h1 id="h-force" data-read data-i18n="frc_h1">MY Bharat Civic Force</h1>
     <p class="lead" data-read id="force-lead"></p>
   </div>
@@ -752,10 +775,32 @@ th{background:var(--surface-2);color:var(--ink-2);font-weight:700;letter-spacing
 <!-- BOARD -->
 <section class="view" id="v-board" data-view="board" aria-labelledby="h-board" hidden>
   <div class="head">
+    <p class="eyebrow area-eyebrow"></p>
     <h1 id="h-board" data-read></h1>
     <p class="lead" data-read id="board-lead"></p>
   </div>
   <div id="board-body" class="stack" style="gap:24px"></div>
+</section>
+
+<!-- ALL WARDS -->
+<section class="view" id="v-delhi" data-view="delhi" aria-labelledby="h-delhi" hidden>
+  <div class="head">
+    <p class="eyebrow" data-i18n="dl_eyebrow">Municipal Corporation of Delhi</p>
+    <h1 id="h-delhi" data-read data-i18n="dl_h1">All 250 wards of Delhi</h1>
+    <p class="lead" data-read data-i18n="dl_lead"></p>
+  </div>
+  <div id="dl-kpis"></div>
+  <div class="card stack" style="gap:14px">
+    <div class="dlfilters">
+      <div class="field"><label for="dl-q" data-i18n="dl_search">Search</label><input type="search" id="dl-q" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="dl-ac" data-i18n="dl_ac">Assembly constituency</label><select id="dl-ac"></select></div>
+      <div class="field"><label for="dl-sort" data-i18n="dl_sort">Sort by</label><select id="dl-sort"></select></div>
+    </div>
+    <div class="stack" style="gap:2px"><p class="lbl" id="dl-count" aria-live="polite"></p><p class="hint" data-i18n="dl_cols_note"></p></div>
+    <div class="tablewrap"><table class="dltable"><thead><tr><th scope="col" data-i18n="c_no">No.</th><th scope="col" data-i18n="c_ward">Ward</th><th scope="col" data-i18n="c_ac">Assembly constituency</th><th scope="col" data-i18n="c_pop">Population (2011)</th><th scope="col" data-i18n="c_recv">Complaints this month</th><th scope="col" data-i18n="c_ontime">Fixed on time</th><th scope="col" data-i18n="c_late">Late now</th><th scope="col"><span class="sr-only" data-i18n="c_open">Board</span></th></tr></thead><tbody id="dl-body"></tbody></table></div>
+    <div><button type="button" class="btn btn-line btn-sm" id="dl-more" data-i18n="dl_more">Show 50 more</button></div>
+  </div>
+  <p class="hint" data-i18n="dl_src"></p>
 </section>
 
 </div>
@@ -3127,7 +3172,8 @@ var ICONS={
  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
  db:'<ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/>',
  cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
- siren:'<path d="M7 18v-6a5 5 0 0 1 10 0v6"/><path d="M4 18h16v3H4z"/><path d="M12 3v2M4.2 6.2l1.4 1.4M19.8 6.2l-1.4 1.4"/>'
+ siren:'<path d="M7 18v-6a5 5 0 0 1 10 0v6"/><path d="M4 18h16v3H4z"/><path d="M12 3v2M4.2 6.2l1.4 1.4M19.8 6.2l-1.4 1.4"/>',
+ grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>'
 };
 function ic(n){return '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(ICONS[n]||'')+'</svg>'}
 function paintIcons(root){$$('[data-icon]',root).forEach(function(el){if(!el.firstChild)el.innerHTML=ic(el.getAttribute('data-icon'))})}
@@ -3181,7 +3227,7 @@ frc_h1:'MY Bharat Civic Force',frc_lead_u:'A standing team of 40 young volunteer
 ff_eng:'Engineering and architecture',ff_eng_d:'Map assets; spot cracks, seepage and illegal basements and refer them to official engineers.',ff_law:'Law',ff_law_d:'Explain rights, RTI and appeals; connect people to free legal aid.',ff_health:'Health',ff_health_d:'Sanitation and mosquito-breeding checks; first-aid awareness.',ff_it:'IT and data',ff_it_d:'Clean asset data; check photos and GPS; help people use the app.',ff_teach:'Teaching and social work',ff_teach_d:'File complaints for elderly, disabled and non-literate citizens.',ff_ncc:'NCC, NSS and civil defence',ff_ncc_d:'Monsoon and emergency support with the disaster authority.',
 volunteers:'{n} volunteers',fields_h:'Six fields, one team',tasks_h:'Today’s tasks (volunteer view)',task_verify:'Check the fix for {id}: {cat}, {place}',mark_verified:'Mark verified',verified_toast:'Fix verified on the ground. The citizen can now rate it.',task_desk:'Help desk shift at the ward office, 4 to 6 pm',task_walk:'Ward walk: check the streetlights on Park road',no_tasks:'No fixes are waiting for a check right now.',
 join_h:'How to join',join1:'Register on the MY Bharat portal',join2:'Choose the REACH Civic Force for your ward',join3:'Three-day orientation: governance, evidence, ethics, privacy and safety',join4:'Get an ID card, insurance and a 12-month term',join_link:'Open the MY Bharat portal',frules_h:'Rules',frule1:'Observers, not officials: no fines, no sealing, no entering homes.',frule2:'Work in pairs and never enter an unsafe structure.',frule3:'Volunteers never see complainants’ phone numbers.',frule4:'Politically neutral while on duty.',
-brd_h1_u:'Ward board',brd_h1_r:'Panchayat board',brd_lead_u:'Public record for Ward 13 this month. Demo data.',brd_lead_r:'Public record for this Gram Panchayat this month. Demo data.',
+brd_h1_u:'Ward board',brd_h1_r:'Panchayat board',brd_lead_u:'Public record for Ward {n} · {name} this month. Demo data.',brd_lead_r:'Public record for this Gram Panchayat this month. Demo data.',
 k_recv:'Complaints received',k_ack:'Acknowledged within 24 h',k_ontime:'Fixed on time',k_late:'Late and escalated now',k_sat:'Citizen satisfaction',k_reopen:'Reopened after closing',
 ag_h:'By agency',ag_name:'Agency',ag_recv:'Received',ag_ontime:'Fixed on time',ag_late:'Late now',late_h:'Late and escalated',late_none:'Nothing is late right now.',l_id:'Track ID',l_prob:'Problem',l_late:'Late by',l_with:'Now with',targets:'Pilot targets at month 12: every complaint acknowledged within 24 hours, 90% fixed on time, satisfaction of 85%.',
 foot1:'REACH 2047 is a prototype by a team from Ramjas College, University of Delhi, for the VBYLD 2027 state round.',foot2:'In the full version it runs on government platforms: UPYOG for cities, eGramSwaraj for villages and MY Bharat for volunteers.',privacy:'Privacy: this demo keeps everything in your browser. Nothing is sent anywhere.',reset:'Reset demo',reset_done:'Demo reset',
@@ -3191,7 +3237,7 @@ qr_tool:'Open on phone',qr_h:'Open REACH 2047 on your phone',qr_scan:'Scan with 
 qr_file:'This copy is running from a file on this computer, so it has no web link yet. Put the site online (for example on GitHub Pages), or paste its link in the reach-public-url line at the top of the file, and the QR code appears here.',
 close:'Close',
 pl_map:'Pillar 1 · Ownership',pl_pg:'Pillar 2 · Property Report',pl_points:'Pillar 3 · Green Points',pl_force:'Pillar 4 · Civic Force',pl_board:'Everything in public',
-tour_card_t:'Guided tour for the jury',tour_card_d:'Eight steps, about two minutes. Move with the arrow keys, Page Up and Page Down, or a presentation clicker.',tour_start:'Start the tour',tour_label:'Guided tour',tour_end:'End tour',tour_next:'Next',tour_finish:'Finish',tour_step:'Step {n} of {m}',tour_done:'Tour finished',
+tour_card_t:'Guided tour for the jury',tour_card_d:'Nine steps, about two minutes. Move with the arrow keys, Page Up and Page Down, or a presentation clicker.',tour_start:'Start the tour',tour_label:'Guided tour',tour_end:'End tour',tour_next:'Next',tour_finish:'Finish',tour_step:'Step {n} of {m}',tour_done:'Tour finished',
 demo_fill:'Fill a sample complaint',demo_filled:'Sample complaint filled in. Press Submit complaint.',demo_desc_u:'The cover is missing and the hole is beside the PG gate.',demo_desc_r:'Knee-deep water on the main lane near the Panchayat Bhawan.',
 tp0:'Start',tp1:'Pillar 1 · Ownership',tp2:'Pillar 2 · Individual Property Report',tp3:'Pillar 3 · Green Points',tp4:'Pillar 4 · MY Bharat Civic Force',tp5:'In public',
 tn1:'Home',tn2:'Report',tn3:'Track',tn4:'Who owns this?',tn5:'Check a PG',tn6:'Green Points',tn7:'Civic Force',tn8:'Ward board',
@@ -3202,7 +3248,20 @@ t4_t:'Who owns this? Every asset has a record',t4_d:'Owner, officer by post, con
 t5_t:'Know a PG is safe before you rent it',t5_d:'Opened from the QR code at the gate. Every record is marked inspected or owner-submitted, and this hostel has key records missing.',
 t6_t:'Green Points for verified civic action',t6_d:'Earn for sorting waste, a real complaint fixed, volunteering or a clean-up drive. Spend on books, medicines or fees from a CSR fund, never cash; 200 points a month at most.',
 t7_t:'A standing youth team in every ward',t7_d:'40 volunteers from six fields map assets, file for people without phones and check every fix. Observers, not officials.',
-t8_t:'The ward board: every agency in public',t8_d:'Received, on time, late and escalated, for every agency, with citizen satisfaction. Pilot target at month 12: 85% satisfaction.'
+t8_t:'The ward board: every agency in public',t8_d:'Received, on time, late and escalated, for every agency, with citizen satisfaction. Pilot target at month 12: 85% satisfaction.',
+tn9:'All wards',t9_t:'All 250 wards of Delhi on one board',t9_d:'Every ward of the Municipal Corporation of Delhi, with its official name, number, assembly constituency and population. Sort by late complaints to see where help is needed first.',
+nav_delhi:'All wards',ward_label:'Your ward',area_ward:'Ward {n} · {name}, Delhi',ward_no_name:'Ward {n} · {name}',ward_facts:'Assembly constituency: {ac} · Population: {pop} (Census 2011)',ward_changed:'Now showing Ward {n} · {name}',ac_group:'Assembly constituency {n} · {name}',
+dl_cta_t:'All 250 wards of Delhi',dl_cta_d:'Compare any ward on one public board: complaints, time taken to fix and late cases.',dl_cta_btn:'See all wards',
+dl_eyebrow:'Municipal Corporation of Delhi',dl_h1:'All 250 wards of Delhi',dl_lead:'Every ward on one public board. Ward names, numbers, assembly constituencies and population are official. Complaint figures are demo data.',
+dl_search:'Search by ward name, number or assembly constituency',dl_ac:'Assembly constituency',dl_all_ac:'All assembly constituencies',dl_sort:'Sort by',
+s_no:'Ward number',s_name:'Ward name (A to Z)',s_late:'Most late complaints first',s_low:'Lowest fixed on time first',s_recv:'Most complaints first',s_pop:'Largest population first',
+c_no:'No.',c_ward:'Ward',c_ac:'Assembly constituency',c_pop:'Population (2011)',c_recv:'Complaints this month',c_ontime:'Fixed on time',c_late:'Late now',c_open:'Board',
+dl_open:'Open board',dl_open_aria:'Open the board for Ward {n}, {name}',dl_count:'Showing {a} of {b} wards',dl_none:'No ward matches. Try another name or number.',dl_more:'Show 50 more',
+dl_cols_note:'Population is from Census 2011. Complaints, fixed on time and late cases are demo data.',your_ward:'Your ward',
+k_wards:'MCD wards',k_pop:'Population (Census 2011)',k_crecv:'Complaints this month (demo)',k_contime:'Fixed on time (demo)',k_clate:'Late and escalated now (demo)',k_cvol:'Civic Force volunteers (40 a ward)',
+dl_src:'Sources: ward numbers and names, assembly constituencies and population are from the State Election Commission, Delhi (ward-wise population summary, 2022 delimitation of MCD wards). The New Delhi (NDMC) and Delhi Cantonment areas are run by separate bodies, so they are not in this list.',
+wp_h:'Ward profile',wp_ward:'Ward',wp_ac:'Assembly constituency',wp_ac_no:'No. {n}',wp_pop:'Population (Census 2011)',wp_sc:'Scheduled Caste population',wp_body:'Civic body',wp_mcd:'Municipal Corporation of Delhi',wp_src:'Source: State Election Commission, Delhi. All other figures on this page are demo data.',
+ct_h:'By problem type',ct_cat:'Problem',ct_recv:'Received',ct_ontime:'Fixed on time'
 },
 hi:{
 skip:'मुख्य सामग्री पर जाएँ',demo_tag:'प्रोटोटाइप',banner:'VBYLD 2027 के लिए · केवल डेमो डेटा · यह सरकारी सेवा नहीं है · आपकी लिखी कोई जानकारी इस ब्राउज़र से बाहर नहीं जाती',
@@ -3251,7 +3310,7 @@ frc_h1:'MY Bharat सिविक फोर्स',frc_lead_u:'इस वार�
 ff_eng:'इंजीनियरिंग और आर्किटेक्चर',ff_eng_d:'संपत्तियों का रिकॉर्ड बनाना; दरारें, सीलन और अवैध बेसमेंट पहचानकर सरकारी इंजीनियर को बताना।',ff_law:'कानून',ff_law_d:'अधिकार, RTI और अपील समझाना; मुफ्त कानूनी सहायता से जोड़ना।',ff_health:'स्वास्थ्य',ff_health_d:'सफाई और मच्छर पनपने की जगहों की जाँच; प्राथमिक उपचार की जानकारी।',ff_it:'IT और डेटा',ff_it_d:'संपत्ति का डेटा ठीक रखना; फोटो और GPS जाँचना; लोगों को ऐप चलाना सिखाना।',ff_teach:'शिक्षण और समाज सेवा',ff_teach_d:'बुज़ुर्गों, दिव्यांगों और कम पढ़े-लिखे लोगों की शिकायत दर्ज करना।',ff_ncc:'NCC, NSS और सिविल डिफेंस',ff_ncc_d:'आपदा प्राधिकरण के साथ बारिश और आपात स्थिति में मदद।',
 volunteers:'{n} वॉलंटियर्स',fields_h:'छह क्षेत्र, एक टीम',tasks_h:'आज के काम (वॉलंटियर व्यू)',task_verify:'{id} का काम जाँचें: {cat}, {place}',mark_verified:'सत्यापित करें',verified_toast:'मौके पर काम सत्यापित हुआ। अब नागरिक रेटिंग दे सकता है।',task_desk:'वार्ड ऑफिस में हेल्प डेस्क की शिफ्ट, शाम 4 से 6',task_walk:'वार्ड का दौरा: पार्क रोड की स्ट्रीटलाइटें जाँचें',no_tasks:'अभी जाँच के लिए कोई काम बाकी नहीं है।',
 join_h:'कैसे जुड़ें',join1:'MY Bharat पोर्टल पर रजिस्टर करें',join2:'अपने वार्ड की REACH सिविक फोर्स चुनें',join3:'तीन दिन का प्रशिक्षण: शासन, सबूत, नैतिकता, गोपनीयता और सुरक्षा',join4:'ID कार्ड, बीमा और 12 महीने का कार्यकाल पाएँ',join_link:'MY Bharat पोर्टल खोलें',frules_h:'नियम',frule1:'पर्यवेक्षक, अफसर नहीं: न जुर्माना, न सीलिंग, न घरों में प्रवेश।',frule2:'जोड़ी में काम करें और किसी असुरक्षित इमारत में न जाएँ।',frule3:'वॉलंटियर शिकायतकर्ता का फोन नंबर कभी नहीं देखते।',frule4:'ड्यूटी पर राजनीतिक रूप से तटस्थ।',
-brd_h1_u:'वार्ड बोर्ड',brd_h1_r:'पंचायत बोर्ड',brd_lead_u:'वार्ड 13 का इस महीने का सार्वजनिक रिकॉर्ड। डेमो डेटा।',brd_lead_r:'इस ग्राम पंचायत का इस महीने का सार्वजनिक रिकॉर्ड। डेमो डेटा।',
+brd_h1_u:'वार्ड बोर्ड',brd_h1_r:'पंचायत बोर्ड',brd_lead_u:'वार्ड {n} · {name} का इस महीने का सार्वजनिक रिकॉर्ड। डेमो डेटा।',brd_lead_r:'इस ग्राम पंचायत का इस महीने का सार्वजनिक रिकॉर्ड। डेमो डेटा।',
 k_recv:'प्राप्त शिकायतें',k_ack:'24 घंटे में स्वीकार',k_ontime:'समय पर ठीक',k_late:'अभी देरी में, ऊपर भेजी गईं',k_sat:'नागरिक संतुष्टि',k_reopen:'बंद होकर फिर खुलीं',
 ag_h:'विभाग के अनुसार',ag_name:'विभाग',ag_recv:'प्राप्त',ag_ontime:'समय पर ठीक',ag_late:'अभी देरी में',late_h:'देरी और ऊपर भेजी गई शिकायतें',late_none:'अभी कोई शिकायत देरी में नहीं है।',l_id:'Track ID',l_prob:'समस्या',l_late:'देरी',l_with:'अभी किसके पास',targets:'पायलट के 12वें महीने के लक्ष्य: हर शिकायत 24 घंटे में स्वीकार, 90% समय पर ठीक, 85% संतुष्टि।',
 foot1:'REACH 2047, VBYLD 2027 राज्य स्तर के लिए रामजस कॉलेज, दिल्ली विश्वविद्यालय की एक टीम का प्रोटोटाइप है।',foot2:'पूरे संस्करण में यह सरकारी प्लेटफॉर्म पर चलेगा: शहरों के लिए UPYOG, गाँवों के लिए eGramSwaraj और वॉलंटियर्स के लिए MY Bharat।',privacy:'गोपनीयता: यह डेमो सब कुछ आपके ब्राउज़र में रखता है। कुछ भी कहीं नहीं भेजा जाता।',reset:'डेमो रीसेट करें',reset_done:'डेमो रीसेट हो गया',
@@ -3261,7 +3320,7 @@ qr_tool:'फोन पर खोलें',qr_h:'REACH 2047 अपने फो�
 qr_file:'यह कॉपी इस कंप्यूटर की फ़ाइल से चल रही है, इसलिए अभी इसका कोई वेब लिंक नहीं है। साइट को ऑनलाइन डालें (जैसे GitHub Pages पर), या फ़ाइल में सबसे ऊपर reach-public-url वाली लाइन में उसका लिंक डालें, तब QR कोड यहाँ दिखेगा।',
 close:'बंद करें',
 pl_map:'स्तंभ 1 · ओनरशिप',pl_pg:'स्तंभ 2 · प्रॉपर्टी रिपोर्ट',pl_points:'स्तंभ 3 · ग्रीन पॉइंट्स',pl_force:'स्तंभ 4 · सिविक फोर्स',pl_board:'सब कुछ सबके सामने',
-tour_card_t:'जूरी के लिए गाइडेड टूर',tour_card_d:'आठ कदम, लगभग दो मिनट। एरो की, Page Up और Page Down, या प्रेज़ेंटेशन क्लिकर से आगे-पीछे जाएँ।',tour_start:'टूर शुरू करें',tour_label:'गाइडेड टूर',tour_end:'टूर बंद करें',tour_next:'आगे',tour_finish:'खत्म करें',tour_step:'कदम {n} / {m}',tour_done:'टूर खत्म हुआ',
+tour_card_t:'जूरी के लिए गाइडेड टूर',tour_card_d:'नौ कदम, लगभग दो मिनट। एरो की, Page Up और Page Down, या प्रेज़ेंटेशन क्लिकर से आगे-पीछे जाएँ।',tour_start:'टूर शुरू करें',tour_label:'गाइडेड टूर',tour_end:'टूर बंद करें',tour_next:'आगे',tour_finish:'खत्म करें',tour_step:'कदम {n} / {m}',tour_done:'टूर खत्म हुआ',
 demo_fill:'एक नमूना शिकायत भरें',demo_filled:'नमूना शिकायत भर दी गई। अब शिकायत दर्ज करें दबाएँ।',demo_desc_u:'ढक्कन गायब है और गड्ढा PG के गेट के पास है।',demo_desc_r:'पंचायत भवन के पास मुख्य गली में घुटनों तक पानी भरा है।',
 tp0:'शुरुआत',tp1:'स्तंभ 1 · ओनरशिप',tp2:'स्तंभ 2 · इंडिविजुअल प्रॉपर्टी रिपोर्ट',tp3:'स्तंभ 3 · ग्रीन पॉइंट्स',tp4:'स्तंभ 4 · MY Bharat सिविक फोर्स',tp5:'सबके सामने',
 tn1:'होम',tn2:'शिकायत',tn3:'ट्रैक',tn4:'यह किसका है?',tn5:'PG जाँचें',tn6:'ग्रीन पॉइंट्स',tn7:'सिविक फोर्स',tn8:'वार्ड बोर्ड',
@@ -3272,7 +3331,20 @@ t4_t:'यह किसका है? हर संपत्ति का रि�
 t5_t:'किराये से पहले जानें कि PG सुरक्षित है',t5_d:'गेट के QR कोड से खोला गया। हर रिकॉर्ड पर लिखा है कि सरकारी जाँच हुई या मालिक ने बताया, और इस हॉस्टल के ज़रूरी रिकॉर्ड गायब हैं।',
 t6_t:'सत्यापित नागरिक काम पर ग्रीन पॉइंट्स',t6_d:'कूड़ा अलग करने, ठीक हुई सच्ची शिकायत, वॉलंटियरिंग या सफाई अभियान पर पॉइंट्स। CSR फंड से किताबें, दवाइयाँ या फीस, नकद कभी नहीं; महीने में अधिकतम 200 पॉइंट्स।',
 t7_t:'हर वार्ड में युवाओं की स्थायी टीम',t7_d:'छह क्षेत्रों के 40 वॉलंटियर्स संपत्तियों का रिकॉर्ड बनाते हैं, बिना फोन वालों की शिकायत दर्ज करते हैं और हर काम जाँचते हैं। पर्यवेक्षक, अफसर नहीं।',
-t8_t:'वार्ड बोर्ड: हर विभाग सबके सामने',t8_d:'हर विभाग की प्राप्त, समय पर, देर से और ऊपर भेजी गई शिकायतें, नागरिक संतुष्टि के साथ। पायलट के 12वें महीने का लक्ष्य: 85% संतुष्टि।'
+t8_t:'वार्ड बोर्ड: हर विभाग सबके सामने',t8_d:'हर विभाग की प्राप्त, समय पर, देर से और ऊपर भेजी गई शिकायतें, नागरिक संतुष्टि के साथ। पायलट के 12वें महीने का लक्ष्य: 85% संतुष्टि।',
+tn9:'सभी वार्ड',t9_t:'दिल्ली के सभी 250 वार्ड एक बोर्ड पर',t9_d:'दिल्ली नगर निगम का हर वार्ड, अपने आधिकारिक नाम, नंबर, विधानसभा क्षेत्र और जनसंख्या के साथ। देरी वाली शिकायतों के क्रम में देखें कि मदद सबसे पहले कहाँ चाहिए।',
+nav_delhi:'सभी वार्ड',ward_label:'आपका वार्ड',area_ward:'वार्ड {n} · {name}, दिल्ली',ward_no_name:'वार्ड {n} · {name}',ward_facts:'विधानसभा क्षेत्र: {ac} · जनसंख्या: {pop} (जनगणना 2011)',ward_changed:'अब वार्ड {n} · {name} दिख रहा है',ac_group:'विधानसभा क्षेत्र {n} · {name}',
+dl_cta_t:'दिल्ली के सभी 250 वार्ड',dl_cta_d:'किसी भी वार्ड की तुलना एक सार्वजनिक बोर्ड पर करें: शिकायतें, काम में लगा समय और देरी वाले मामले।',dl_cta_btn:'सभी वार्ड देखें',
+dl_eyebrow:'दिल्ली नगर निगम',dl_h1:'दिल्ली के सभी 250 वार्ड',dl_lead:'हर वार्ड एक सार्वजनिक बोर्ड पर। वार्ड के नाम, नंबर, विधानसभा क्षेत्र और जनसंख्या आधिकारिक हैं। शिकायतों के आँकड़े डेमो डेटा हैं।',
+dl_search:'वार्ड का नाम, नंबर या विधानसभा क्षेत्र खोजें',dl_ac:'विधानसभा क्षेत्र',dl_all_ac:'सभी विधानसभा क्षेत्र',dl_sort:'क्रम',
+s_no:'वार्ड नंबर',s_name:'वार्ड का नाम (A से Z)',s_late:'सबसे ज़्यादा देरी वाले पहले',s_low:'सबसे कम समय पर काम वाले पहले',s_recv:'सबसे ज़्यादा शिकायतों वाले पहले',s_pop:'सबसे ज़्यादा जनसंख्या वाले पहले',
+c_no:'नं.',c_ward:'वार्ड',c_ac:'विधानसभा क्षेत्र',c_pop:'जनसंख्या (2011)',c_recv:'इस महीने की शिकायतें',c_ontime:'समय पर ठीक',c_late:'अभी देरी में',c_open:'बोर्ड',
+dl_open:'बोर्ड खोलें',dl_open_aria:'वार्ड {n}, {name} का बोर्ड खोलें',dl_count:'{b} में से {a} वार्ड दिख रहे हैं',dl_none:'कोई वार्ड नहीं मिला। दूसरा नाम या नंबर आज़माएँ।',dl_more:'50 और दिखाएँ',
+dl_cols_note:'जनसंख्या जनगणना 2011 से है। शिकायतें, समय पर ठीक और देरी वाले मामले डेमो डेटा हैं।',your_ward:'आपका वार्ड',
+k_wards:'MCD के वार्ड',k_pop:'जनसंख्या (जनगणना 2011)',k_crecv:'इस महीने की शिकायतें (डेमो)',k_contime:'समय पर ठीक (डेमो)',k_clate:'अभी देरी में और ऊपर भेजी गई (डेमो)',k_cvol:'सिविक फोर्स वॉलंटियर्स (हर वार्ड में 40)',
+dl_src:'स्रोत: वार्ड के नंबर और नाम, विधानसभा क्षेत्र और जनसंख्या राज्य निर्वाचन आयोग, दिल्ली से हैं (वार्ड-वार जनसंख्या सारांश, MCD वार्डों का 2022 का परिसीमन)। नई दिल्ली (NDMC) और दिल्ली छावनी के इलाके अलग संस्थाएँ चलाती हैं, इसलिए वे इस सूची में नहीं हैं।',
+wp_h:'वार्ड की जानकारी',wp_ward:'वार्ड',wp_ac:'विधानसभा क्षेत्र',wp_ac_no:'नं. {n}',wp_pop:'जनसंख्या (जनगणना 2011)',wp_sc:'अनुसूचित जाति की जनसंख्या',wp_body:'नगर निकाय',wp_mcd:'दिल्ली नगर निगम',wp_src:'स्रोत: राज्य निर्वाचन आयोग, दिल्ली। इस पेज के बाकी आँकड़े डेमो डेटा हैं।',
+ct_h:'समस्या के प्रकार के अनुसार',ct_cat:'समस्या',ct_recv:'प्राप्त',ct_ontime:'समय पर ठीक'
 }};
 
 /* ---------- data (demo) ---------- */
@@ -3347,14 +3419,105 @@ function seedComplaints(){var n=NOW0;function ev(s,t,k,v){return {s:s,t:t,k:k||'
 ];}
 function seedPoints(){var n=NOW0;return {balance:140,month:70,cap:200,history:[{k:'h_waste',n:10,t:n-D},{k:'h_complaint',v:{id:'REACH-W13-000112'},n:5,t:n-D-4*H},{k:'h_volunteer',n:40,t:n-3*D},{k:'h_tree',n:15,t:n-6*D},{k:'h_redeem',v:{item:'r_books'},n:-100,t:n-12*D}]}}
 
+/* ---------- all 250 MCD wards: number, name, assembly constituency, population and SC population (Census 2011).
+   Source: State Election Commission, Delhi, ward-wise population summary (2022 delimitation of MCD wards). ---------- */
+var WARDS=[[1,"Narela",1,54908,11618],[2,"Bankner",1,52874,12650],[3,"Holambi Kalan",1,80238,18845],[4,"Alipur",1,74449,15359],[5,"Bakhtawarpur",1,55144,10926],[6,"Burari",2,71180,6441],[7,"Kadipur",2,70169,12232],[8,"Mukundpur",2,86243,18359],[9,"Sant Nagar",2,54096,7685],[10,"Jharoda",2,83406,8954],[11,"Timarpur",3,76596,14624],[12,"Malka Ganj",3,68941,22081],[13,"Mukherjee Nagar",3,79914,7337],[14,"Dhirpur",4,59858,10544],[15,"Adarsh Nagar",4,59139,7578],[16,"Azadpur",4,69220,15031],[17,"Bhalswa",5,63537,13939],[18,"Jahangir Puri",5,80335,15048],[19,"Sarup Nagar",5,78653,10629],[20,"Samaypur Badli",5,67788,15621],[21,"Rohini-A",6,66482,4014],[22,"Rohini-B",6,60621,2939],[23,"Rithala",6,71698,9069],[24,"Vijay Vihar",6,68107,12902],[25,"Budh Vihar",6,51524,3755],[26,"Pooth Kalan",7,70203,16038],[27,"Begumpur",7,78987,12816],[28,"Shahbaad Dairy",7,54537,18554],[29,"Pooth Khurd",7,57630,11704],[30,"Bawana",7,64013,8619],[31,"Nangal Thakran",7,57612,12911],[32,"Kanjhawala",8,40467,7769],[33,"Rani Khera",8,69553,10652],[34,"Nangloi",8,71856,27068],[35,"Mundka",8,50839,7539],[36,"Nilothi",8,79992,7108],[37,"Kirari",9,57703,10787],[38,"Prem Nagar",9,63337,10299],[39,"Mubarikpur",9,81734,11903],[40,"Nithari",9,63982,6447],[41,"Aman Vihar",9,78962,18331],[42,"Mangol Puri",10,68404,26576],[43,"Sultanpuri-A",10,74003,37206],[44,"Sultanpuri-B",10,72975,31777],[45,"Jawalapuri",11,80685,33731],[46,"Nangloi Jat",11,64870,6874],[47,"Nihal Vihar",11,52919,7460],[48,"Guru Harkishan Nagar",11,62946,5334],[49,"Mangolpuri-A",12,78867,33950],[50,"Mangolpuri-B",12,81344,41151],[51,"Rohini-C",12,71696,8133],[52,"Rohini-F",13,81298,4021],[53,"Rohini-E",13,66795,1196],[54,"Rohini-D",13,80948,6191],[55,"Shalimar Bagh-A",14,61220,10480],[56,"Shalimar Bagh-B",14,72416,4861],[57,"Pitam Pura",14,80594,5366],[58,"Saraswati Vihar",15,63630,3390],[59,"Paschim Vihar",15,67423,7643],[60,"Rani Bagh",15,66602,5562],[61,"Kohat Enclave",16,66252,6349],[62,"Shakur Pur",16,71833,25266],[63,"Tri Nagar",16,69013,1914],[64,"Keshav Puram",17,65433,7237],[65,"Ashok Vihar",17,55773,12206],[66,"Wazir Pur",17,87397,26071],[67,"Sangam Park",18,54854,23074],[68,"Model Town",18,65907,7141],[69,"Kamla Nagar",18,61009,6774],[70,"Shastri Nagar",19,78483,7232],[71,"Kishan Ganj",19,74022,21251],[72,"Sadar Bazar",19,66050,11501],[73,"Civil Lines",20,55142,15510],[74,"Chandni Chowk",20,51672,10139],[75,"Jama Masjid",20,46051,2258],[76,"Chandani Mahal",21,58169,1784],[77,"Delhi Gate",21,55397,16210],[78,"Bazar Sita Ram",21,57774,3449],[79,"Ballimaran",22,62034,3069],[80,"Ram Nagar",22,69121,30402],[81,"Quraish Nagar",22,60053,13059],[82,"Pahar Ganj",23,67390,14936],[83,"Karol Bagh",23,66938,20985],[84,"Dev Nagar",23,64451,44756],[85,"West Patel Nagar",24,69686,25390],[86,"East Patel Nagar",24,44420,7685],[87,"Ranjeet Nagar",24,54256,8884],[88,"Baljeet Nagar",24,54213,6240],[89,"Karam Pura",25,72228,7693],[90,"Moti Nagar",25,59046,4349],[91,"Ramesh Nagar",25,72577,7801],[92,"Punjabi Bagh",26,69946,9880],[93,"Madipur",26,71727,34405],[94,"Raghubir Nagar",26,78369,20161],[95,"Vishnu Garden",27,73302,6517],[96,"Rajouri Garden",27,65596,6507],[97,"Chaukhandi Nagar",27,67284,11289],[98,"Subhash Nagar",28,59595,4633],[99,"Hari Nagar",28,74020,7847],[100,"Fateh Nagar",28,57335,2034],[101,"Tilak Nagar",29,52859,1754],[102,"Khyala",29,72421,10904],[103,"Keshopur",29,72766,4690],[104,"Janak Puri South",30,80061,5578],[105,"Mahaveer Enclave",30,70924,5917],[106,"Janak Puri West",30,69625,5701],[107,"Vikas Puri",31,74846,12043],[108,"Hastsal",31,68864,9374],[109,"Vikas Nagar",31,51864,6999],[110,"Kunwar Singh Nagar",31,55270,10830],[111,"Baprola",31,54328,7657],[112,"Sainik Enclave",31,88571,7262],[113,"Mohan Garden",32,60029,5854],[114,"Nawada",32,86959,7407],[115,"Uttam Nagar",32,68309,3410],[116,"Binda Pur",32,58750,6992],[117,"Dabri",33,66907,8083],[118,"Sagarpur",33,78790,8447],[119,"Manglapuri",33,68160,10348],[120,"Dwarka-B",34,62971,2683],[121,"Dwarka-A",34,73208,6039],[122,"Matiala",34,54631,6093],[123,"Kakrola",34,65930,10503],[124,"Nangli Sakrawati",34,83159,10490],[125,"Chhawala",34,81500,14750],[126,"Isapur",35,76423,12170],[127,"Najafgarh",35,68559,11316],[128,"Dichaon Kalan",35,71665,10004],[129,"Roshan Pura",35,69828,10462],[130,"Dwarka-C",36,45075,5926],[131,"Bijwasan",36,47291,7015],[132,"Kapashera",36,74073,6503],[133,"Mahipalpur",36,65162,11490],[134,"Raj Nagar",36,66635,10170],[135,"Palam",37,54900,5637],[136,"Madhu Vihar",37,67394,6236],[137,"Mahavir Enclave",37,67473,9134],[138,"Sadh Nagar",37,56487,5826],[139,"Naraina",39,80240,15689],[140,"Inder Puri",39,59603,17847],[141,"Rajinder Nagar",39,62224,10420],[142,"Daryaganj",41,44956,8037],[143,"Sidhartha Nagar",41,52058,12208],[144,"Lajpat Nagar",41,53035,6325],[145,"Andrews Ganj",42,66237,9643],[146,"Amar Colony",42,56045,2235],[147,"Kotla Mubarakpur",42,49669,11030],[148,"Hauz Khas",43,45509,4368],[149,"Malviya Nagar",43,62475,5106],[150,"Green Park",43,49705,4068],[151,"Munirka",44,64543,8943],[152,"R.K. Puram",44,54347,10587],[153,"Vasant Vihar",44,55960,9430],[154,"Lado Sarai",45,68172,16349],[155,"Mehrauli",45,74939,8317],[156,"Vasant Kunj",45,57080,5467],[157,"Aya Nagar",46,51783,7027],[158,"Bhati",46,71373,11057],[159,"Chhatarpur",46,58988,8849],[160,"Said-ul-Ajaib",46,70967,8905],[161,"Deoli",47,69916,12113],[162,"Tigri",47,70576,24661],[163,"Sangam Vihar-A",47,75114,11363],[164,"Dakshin Puri",47,72967,25724],[165,"Madangir",48,52695,23458],[166,"Pushp Vihar",48,82509,29433],[167,"Khanpur",48,64453,9414],[168,"Sangam Vihar-C",49,73215,8611],[169,"Sangam Vihar-B",49,72010,8365],[170,"Tughlakabad Extension",49,72486,5834],[171,"Chitaranjan Park",50,62940,3184],[172,"Chirag Delhi",50,74850,10313],[173,"Greater Kailash",50,47763,1582],[174,"Sri Niwas Puri",51,70489,8174],[175,"Kalkaji",51,45038,3016],[176,"Govind Puri",51,74610,10566],[177,"Harkesh Nagar",52,65932,16071],[178,"Tughlakabad",52,63172,8944],[179,"Pul Pehladpur",52,69724,17853],[180,"Badarpur",53,70836,20750],[181,"Molarband",53,66525,8292],[182,"Meethapur",53,69837,6727],[183,"Hari Nagar Extension",53,66979,5570],[184,"Jaitpur",53,62317,4642],[185,"Madanpur Khadar East",54,55119,16500],[186,"Madanpur Khadar West",54,56323,7091],[187,"Sarita Vihar",54,55385,5399],[188,"Abul Fazal Enclave",54,76012,1557],[189,"Zakir Nagar",54,76470,699],[190,"New Ashok Nagar",55,63870,4961],[191,"Mayur Vihar Phase-I",55,88878,24363],[192,"Trilokpuri",55,88792,47282],[193,"Kondli",56,66098,5743],[194,"Gharoli",56,78926,21747],[195,"Kalyanpuri",56,87375,34937],[196,"Mayur Vihar Phase-II",57,55663,10835],[197,"Patpar Ganj",57,58762,7093],[198,"Vinod Nagar",57,58936,5864],[199,"Mandawali",57,49753,6804],[200,"Pandav Nagar",58,71022,6682],[201,"Lalita Park",58,55805,3044],[202,"Shakarpur",58,66256,6640],[203,"Laxmi Nagar",58,47859,2258],[204,"Preet Vihar",59,52293,2150],[205,"I.P. Extension",59,60343,4041],[206,"Anand Vihar",59,56495,7107],[207,"Vishwas Nagar",59,53057,15149],[208,"Anarkali",60,57322,5866],[209,"Jagat Puri",60,76170,5932],[210,"Geeta Colony",60,59249,4782],[211,"Krishna Nagar",60,61458,3690],[212,"Gandhi Nagar",61,62052,7127],[213,"Shastri Park",61,68530,6720],[214,"Azad Nagar",61,66674,6994],[215,"Shahdara",62,69110,16796],[216,"Jhilmil",62,68555,11476],[217,"Dilshad Colony",62,76598,10854],[218,"Sundar Nagri",63,83935,20704],[219,"Dilshad Garden",63,79248,15189],[220,"Nand Nagri",63,73753,36402],[221,"Ashok Nagar",64,59850,13216],[222,"Ram Nagar East",64,59874,13201],[223,"Rohtash Nagar",64,55550,12468],[224,"Welcome Colony",64,65707,10033],[225,"Seelampur",65,63039,7542],[226,"Gautam Puri",65,51072,7144],[227,"Chauhan Banger",65,58344,124],[228,"Maujpur",65,63960,4461],[229,"Braham Puri",66,66203,7166],[230,"Bhajanpura",66,57248,9295],[231,"Ghonda",66,65273,10923],[232,"Yamuna Vihar",66,53966,3791],[233,"Subhash Mohalla",67,57209,2236],[234,"Kabir Nagar",67,54811,4070],[235,"Gorakh Park",67,63353,3295],[236,"Kardam Puri",67,64940,4648],[237,"Harsh Vihar",68,78698,31746],[238,"Saboli",68,71019,22218],[239,"Gokal Puri",68,73943,33590],[240,"Joharipur",68,71269,21411],[241,"Karawal Nagar-East",69,65474,14352],[242,"Dayalpur",69,54188,11316],[243,"Mustafabad",69,55586,385],[244,"Nehru Vihar",69,73213,6021],[245,"Brij Puri",69,63040,4075],[246,"Sri Ram Colony",70,83347,3146],[247,"Sadatpur",70,60181,5739],[248,"Karawal Nagar-West",70,69926,8413],[249,"Sonia Vihar",70,65031,6071],[250,"Sabapur",70,42819,3852]];
+var ACS={"1":"Narela","2":"Burari","3":"Timarpur","4":"Adarsh Nagar","5":"Badli","6":"Rithala","7":"Bawana","8":"Mundka","9":"Kirari","10":"Sultanpur Majra","11":"Nangloi Jat","12":"Mangol Puri","13":"Rohini","14":"Shalimar Bagh","15":"Shakur Basti","16":"Tri Nagar","17":"Wazirpur","18":"Model Town","19":"Sadar Bazar","20":"Chandni Chowk","21":"Matia Mahal","22":"Ballimaran","23":"Karol Bagh","24":"Patel Nagar","25":"Moti Nagar","26":"Madipur","27":"Rajouri Garden","28":"Hari Nagar","29":"Tilak Nagar","30":"Janakpuri","31":"Vikaspuri","32":"Uttam Nagar","33":"Dwarka","34":"Matiala","35":"Najafgarh","36":"Bijwasan","37":"Palam","39":"Rajinder Nagar","41":"Jangpura","42":"Kasturba Nagar","43":"Malviya Nagar","44":"R.K. Puram","45":"Mehrauli","46":"Chhatarpur","47":"Deoli","48":"Ambedkar Nagar","49":"Sangam Vihar","50":"Greater Kailash","51":"Kalkaji","52":"Tughlakabad","53":"Badarpur","54":"Okhla","55":"Trilokpuri","56":"Kondli","57":"Patparganj","58":"Laxmi Nagar","59":"Vishwas Nagar","60":"Krishna Nagar","61":"Gandhi Nagar","62":"Shahdara","63":"Seema Puri","64":"Rohtas Nagar","65":"Seelampur","66":"Ghonda","67":"Babarpur","68":"Gokalpur","69":"Mustafabad","70":"Karawal Nagar"};
+var DELHI_POP=16419787;
+function wardOf(n){return WARDS[(n||state.ward)-1]||WARDS[12]}
+function wcode(){return 'W'+state.ward}
+function wname(n){return wardOf(n)[1]}
+function nfmt(x){try{return new Intl.NumberFormat(loc()).format(x)}catch(e){return String(x)}}
+function rng(seed){return function(){seed=seed+0x6D2B79F5|0;var q=Math.imul(seed^seed>>>15,1|seed);q=q+Math.imul(q^q>>>7,61|q)^q;return ((q^q>>>14)>>>0)/4294967296}}
+function splitN(total,shares,r){var w=shares.map(function(x){return x*(.8+r()*.4)}),sum=w.reduce(function(a,b){return a+b},0),out=w.map(function(x){return Math.floor(total*x/sum)}),rest=total-out.reduce(function(a,b){return a+b},0);for(var i=0;rest>0;i=(i+1)%out.length){out[i]++;rest--}return out}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+var AG_SHARE=[['mcds','MCD Sanitation',.31],['mcde','MCD Engineering and Electrical',.22],['pwd','PWD Delhi',.27],['djb','Delhi Jal Board',.16],['mcdb','MCD Building Department',.04]];
+var CAT_SHARE=[['garbage',.24],['pothole',.16],['light',.15],['water',.1],['footpath',.09],['manhole',.07],['wire',.04],['building',.03],['other',.12]];
+var WSTAT={};
+/* Demo figures for every ward, the same on every visit. Ward 13 keeps the hand-made demo numbers. */
+function wardStats(n){
+  if(WSTAT[n])return WSTAT[n];
+  var w=wardOf(n),r=rng(n*7919+2047),s;
+  if(n===13){var b=BOARD.urban;s={recv:b.recv,ack:b.ack,ontime:b.ontime,sat:b.sat,reopen:b.reopen,vol:b.vol,late:3,ag:AGENCIES.urban}}
+  else{
+    var recv=Math.round(w[3]/1000*(3.1+r()*1.9)),ontime=Math.round(71+r()*25);
+    s={recv:recv,ontime:ontime,ack:clamp(ontime+5+Math.round(r()*7),0,100),sat:clamp(ontime-7+Math.round(r()*10),60,95),reopen:3+Math.round(r()*7),vol:40,late:clamp(Math.round((97-ontime)/4*(.35+r()*.75)),0,9)};
+    var ag=splitN(recv,AG_SHARE.map(function(a){return a[2]}),r);
+    s.ag=AG_SHARE.map(function(a,i){return {ak:a[0],name:a[1],recv:ag[i],ontime:clamp(ontime-8+Math.round(r()*16),55,99)}});
+  }
+  var r2=rng(n*104729+13),cs=splitN(s.recv,CAT_SHARE.map(function(c){return c[1]}),r2);
+  s.cats=CAT_SHARE.map(function(c,i){return {cat:c[0],recv:cs[i],ontime:clamp(s.ontime-10+Math.round(r2()*20),55,99)}});
+  WSTAT[n]=s;return s;
+}
+/* The detailed demo (map, assets, PGs, complaints) is written for Ward 13 and relabelled for the chosen ward. */
+var U_TPL=null;
+function relabel(s){return s.split('-W13-').join('-'+wcode()+'-').split('Ward 13').join('Ward '+state.ward)}
+function applyWard(){
+  if(!U_TPL)U_TPL={a:JSON.stringify(ASSETS.urban),p:JSON.stringify(PGS),o:SPECIAL.urban.cell.officer};
+  ASSETS.urban=JSON.parse(relabel(U_TPL.a));PGS=JSON.parse(relabel(U_TPL.p));SPECIAL.urban.cell.officer=relabel(U_TPL.o);
+}
+var seedComplaints0=seedComplaints;
+seedComplaints=function(){
+  var code=wcode(),L=wardStats(state.ward).late,list=JSON.parse(relabel(JSON.stringify(seedComplaints0())));
+  var lateIds=['000103','000109','000098'].map(function(x){return 'REACH-'+code+'-'+x});
+  if(L<3){var drop=lateIds.slice(L);list=list.filter(function(c){return drop.indexOf(c.id)<0})}
+  var r=rng(state.ward*31+7),by=['citizen','helpline','desk','volunteer'],
+      pool=[['pothole','RD-'+code+'-012','Inner lane beside Block C'],['light','SL-'+code+'-031','Park road, Block E'],['garbage','GP-'+code+'-009','Block D'],['water','DR-'+code+'-002','Main Road, near the bus stop'],['footpath','RD-'+code+'-004','Main Road, near the bus stop'],['other',null,'Market, Block F']];
+  for(var i=0;i<L-3;i++){
+    var p=pool[Math.floor(r()*pool.length)],cc=CATS[p[0]],created=NOW0-cc.fix*H-(1+r()*3)*D-Math.round(r()*20)*H,prog=r()<.5;
+    var evs=[{s:'received',t:created,k:'',v:null},{s:'ack',t:created+Math.min(cc.ack,4)*H,k:'',v:null},{s:'assigned',t:created+5*H,k:'',v:null}];
+    if(prog)evs.push({s:'progress',t:created+cc.fix*H*.6,k:'',v:null});
+    list.push({id:'REACH-'+code+'-'+String(97-i*3).padStart(6,'0'),mode:'urban',cat:p[0],asset:p[1],place:p[2],by:by[Math.floor(r()*by.length)],created:created,status:prog?'progress':'assigned',seed:true,events:evs});
+  }
+  return list;
+};
+function cwOf(c){var m=/^REACH-W(\d+)-/.exec(c.id);return m?Number(m[1]):0}
+function inArea(c){return c.mode===state.mode&&(c.mode!=='urban'||cwOf(c)===state.ward)}
+function areaLabel(){return state.mode==='urban'?t('area_ward',{n:state.ward,name:wname()}):t('area_rural')}
+function liveLate(n){if(n!==state.ward)return wardStats(n).late;var now=Date.now();return state.complaints.filter(function(c){return c.mode==='urban'&&cwOf(c)===n&&!isDone(c)&&now>dueOf(c)}).length}
+function liveRecv(n){var s=wardStats(n);if(n!==state.ward)return s.recv;return s.recv+state.complaints.filter(function(c){return !c.seed&&c.mode==='urban'&&cwOf(c)===n}).length}
+function setWard(n){
+  n=Number(n);if(!(n>=1&&n<=WARDS.length)||Math.floor(n)!==n)return false;
+  var changed=false;
+  if(state.mode!=='urban'){state.mode='urban';store.set('mode','urban');changed=true}
+  if(n!==state.ward){state.ward=n;store.set('ward',n);applyWard();state.complaints=seedComplaints().concat(state.complaints.filter(function(c){return !c.seed}));changed=true}
+  if(changed){mapSel=null;pgSel=null;shownTrack=null;rep=null}
+  return changed;
+}
+function buildWardUI(){
+  var sel=$('#ward-sel');
+  if(sel){var html='',last=null;WARDS.forEach(function(w){if(w[2]!==last){if(last!==null)html+='</optgroup>';html+='<optgroup label="'+esc(t('ac_group',{n:w[2],name:ACS[w[2]]}))+'">';last=w[2]}html+='<option value="'+w[0]+'">'+esc(w[0]+' · '+w[1])+'</option>'});sel.innerHTML=html+'</optgroup>';sel.value=String(state.ward)}
+  var ac=$('#dl-ac');
+  if(ac){var v=ac.value,seen={},h2='<option value="">'+esc(t('dl_all_ac'))+'</option>';WARDS.forEach(function(w){if(!seen[w[2]]){seen[w[2]]=1;h2+='<option value="'+w[2]+'">'+esc(w[2]+' · '+ACS[w[2]])+'</option>'}});ac.innerHTML=h2;ac.value=v||''}
+  var so=$('#dl-sort');
+  if(so){var v2=so.value||'no';so.innerHTML=['no','name','late','low','recv','pop'].map(function(k){return '<option value="'+k+'">'+esc(t('s_'+k))+'</option>'}).join('');so.value=v2}
+}
+var dlShow=50;
+function renderDelhi(){
+  var tot=0,ontW=0,lateT=0;
+  WARDS.forEach(function(w){var s=wardStats(w[0]),rc=liveRecv(w[0]);tot+=rc;ontW+=rc*s.ontime;lateT+=liveLate(w[0])});
+  $('#dl-kpis').innerHTML='<div class="stats six">'+stat(nfmt(WARDS.length),t('k_wards'))+stat(nfmt(DELHI_POP),t('k_pop'))+stat(nfmt(tot),t('k_crecv'))+stat(Math.round(ontW/tot)+'%',t('k_contime'))+stat(nfmt(lateT),t('k_clate'),lateT>0)+stat(nfmt(WARDS.length*40),t('k_cvol'))+'</div>';
+  var q=($('#dl-q').value||'').trim().toLowerCase().replace(/^(ward|वार्ड)\s*/,''),ac=$('#dl-ac').value,so=$('#dl-sort').value||'no',S=function(w){return wardStats(w[0])};
+  var list=WARDS.filter(function(w){if(ac&&String(w[2])!==ac)return false;if(!q)return true;return String(w[0])===q||w[1].toLowerCase().indexOf(q)>-1||ACS[w[2]].toLowerCase().indexOf(q)>-1});
+  var cmp={no:function(a,b){return a[0]-b[0]},name:function(a,b){return a[1].localeCompare(b[1],'en')},late:function(a,b){return liveLate(b[0])-liveLate(a[0])||S(a).ontime-S(b).ontime||a[0]-b[0]},low:function(a,b){return S(a).ontime-S(b).ontime||a[0]-b[0]},recv:function(a,b){return liveRecv(b[0])-liveRecv(a[0])||a[0]-b[0]},pop:function(a,b){return b[3]-a[3]}}[so]||function(a,b){return a[0]-b[0]};
+  list=list.slice().sort(cmp);
+  var shown=list.slice(0,dlShow);
+  $('#dl-count').textContent=list.length?t('dl_count',{a:nfmt(shown.length),b:nfmt(list.length)}):t('dl_none');
+  $('#dl-body').innerHTML=shown.map(function(w){var s=S(w),lt=liveLate(w[0]),me=w[0]===state.ward&&state.mode==='urban',lo=s.ontime<85;
+    return '<tr'+(me?' class="me"':'')+'><td class="tnum">'+w[0]+'</td><td><b>'+esc(w[1])+'</b>'+(me?' <span class="pill acc">'+esc(t('your_ward'))+'</span>':'')+'</td><td>'+esc(ACS[w[2]])+'</td><td class="tnum">'+esc(nfmt(w[3]))+'</td><td class="tnum">'+esc(nfmt(liveRecv(w[0])))+'</td><td class="bar"><div class="barwrap"><div class="track"><div class="fill'+(lo?' lo':'')+'" style="width:'+s.ontime+'%"></div></div><span class="tnum">'+s.ontime+'%</span></div></td><td class="tnum'+(lt?' late':'')+'">'+lt+'</td><td><button type="button" class="btn btn-quiet btn-sm" data-ward="'+w[0]+'" aria-label="'+esc(t('dl_open_aria',{n:w[0],name:w[1]}))+'">'+esc(t('dl_open'))+'</button></td></tr>'}).join('');
+  $('#dl-more').hidden=list.length<=shown.length;
+}
+
 /* ---------- state ---------- */
 var routeFocus=null;
 var state, rep, cur=null, firstRoute=true, pendingTrack=null, shownTrack=null, mapSel=null, mapFilter='all', pgSel=null, pgFromQR=false, speaking=false, rating=0;
 function validSaved(list){return (Array.isArray(list)?list:[]).filter(function(c){return c&&typeof c.id==='string'&&CATS[c.cat]&&Array.isArray(c.events)&&(c.mode==='urban'||c.mode==='rural')})}
 function initState(){
-  var size=store.get('size',1);
+  var size=store.get('size',1),wd=Number(store.get('ward',13));
   state={lang:store.get('lang','en')==='hi'?'hi':'en',size:[1,1.125,1.25].indexOf(size)>-1?size:1,contrast:!!store.get('contrast',false),mode:store.get('mode','urban')==='rural'?'rural':'urban',
-    complaints:seedComplaints().concat(validSaved(store.get('complaints',[]))),seq:Object.assign({urban:128,rural:45},store.get('seq',{})),points:store.get('points',null)||seedPoints()};
+    ward:(wd>=1&&wd<=WARDS.length&&Math.floor(wd)===wd)?wd:13,complaints:[],seq:Object.assign({urban:128,rural:45},store.get('seq',{})),points:store.get('points',null)||seedPoints()};
+  applyWard();
+  state.complaints=seedComplaints().concat(validSaved(store.get('complaints',[])));
 }
 function saveUser(){store.set('complaints',state.complaints.filter(function(c){return !c.seed}).map(function(c){var o=Object.assign({},c);delete o.photo;return o}));store.set('seq',state.seq);store.set('points',state.points)}
 
@@ -3388,7 +3551,7 @@ function applyI18n(){
   $('#t-lang-txt').textContent=state.lang==='hi'?'English':'हिंदी';
   $('#t-lang-txt').setAttribute('lang',state.lang==='hi'?'en':'hi');
   $('#t-read-txt').textContent=speaking?t('read_stop'):t('read');
-  renderTourList();paintTour();
+  renderTourList();paintTour();buildWardUI();
 }
 function applyTools(){
   document.documentElement.style.setProperty('--scale',String(state.size));
@@ -3401,7 +3564,7 @@ function setSpeaking(on){speaking=on;$('#t-read').setAttribute('aria-pressed',St
 function stopReading(){if(speaking){try{window.speechSynthesis.cancel()}catch(e){}setSpeaking(false)}}
 
 /* ---------- router ---------- */
-var VIEWS=['home','report','track','map','pg','points','force','board'];
+var VIEWS=['home','report','track','map','pg','points','force','board','delhi'];
 function route(){
   var v=(location.hash||'').replace('#','');
   if(!v)v='home';
@@ -3416,23 +3579,25 @@ function route(){
   if(changed&&!firstRoute){window.scrollTo(0,0);var target=routeFocus?$(routeFocus):null;if(!target)target=$('#v-'+v+' h1');if(target){target.setAttribute('tabindex','-1');target.focus({preventScroll:true});if(routeFocus){try{target.scrollIntoView({block:'start'})}catch(e){}}}}
   routeFocus=null;firstRoute=false;stopReading();
 }
-function render(v){({home:renderHome,report:renderReport,track:renderTrack,map:renderMap,pg:renderPG,points:renderPoints,force:renderForce,board:renderBoard}[v]||function(){})()}
+function render(v){$$('.area-eyebrow').forEach(function(el){el.textContent=areaLabel()});({home:renderHome,report:renderReport,track:renderTrack,map:renderMap,pg:renderPG,points:renderPoints,force:renderForce,board:renderBoard,delhi:renderDelhi}[v]||function(){})()}
 
 /* ---------- home ---------- */
 function renderHome(){
-  $('#area-name').textContent=t('area_'+state.mode);
+  var uu=state.mode==='urban',ww=wardOf();$('#area-name').textContent=areaLabel();$('#area-pill').hidden=uu;$('#ward-pick').hidden=!uu;
+  var wsel=$('#ward-sel');if(wsel&&document.activeElement!==wsel)wsel.value=String(state.ward);
+  var wf=$('#ward-facts');wf.hidden=!uu;if(uu)wf.textContent=t('ward_facts',{ac:ACS[ww[2]],pop:nfmt(ww[3])});$('#dl-cta').hidden=!uu;
   $$('.seg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-mode')===state.mode))});
-  var now=Date.now(), c=findCase(state.mode==='urban'?'REACH-W13-000127':'REACH-GP-000044');
+  var now=Date.now(), c=findCase(state.mode==='urban'?'REACH-'+wcode()+'-000127':'REACH-GP-000044');
   var o=ownerFor(c.mode,c.cat,c.asset), li=lateInfo(c,now), due=dueOf(c);
   var clock=isDone(c)?'<span class="big">'+esc(t('fixed_ok'))+'</span>':(li.late?'<span class="small">'+esc(t('late_by'))+'</span><span class="big" style="color:var(--bad)">'+esc(fmtDur(now-due))+'</span>':'<span class="small">'+esc(t('due_in'))+'</span><span class="big">'+esc(fmtDur(due-now))+'</span>');
   $('#hero-ticket').innerHTML='<div class="t-top"><span class="tid">'+esc(c.id)+'</span><span class="what">'+esc(t('cat_'+c.cat))+'</span><span class="hint">'+esc(c.place)+'</span></div>'+
    '<div class="t-bot"><div class="row" style="justify-content:space-between">'+statusPill(c,now)+(CATS[c.cat].safety?'<span class="pill acc">'+ic('shield')+esc(t('safety'))+'</span>':'')+'</div>'+
    '<div class="clock">'+clock+'</div><dl class="kv"><dt>'+esc(t('owner'))+'</dt><dd>'+esc(o.agency)+'</dd><dt>'+esc(t('officer'))+'</dt><dd>'+esc(o.officer)+'</dd></dl>'+
    '<button type="button" class="btn btn-quiet btn-sm" data-open="'+esc(c.id)+'">'+ic('arrow')+esc(t('open_case'))+'</button></div>';
-  var b=BOARD[state.mode], userNew=state.complaints.filter(function(x){return !x.seed&&x.mode===state.mode}).length;
-  var late=state.complaints.filter(function(x){return x.mode===state.mode&&!isDone(x)&&now>dueOf(x)}).length;
+  var b=state.mode==='urban'?wardStats(state.ward):BOARD.rural, userNew=state.complaints.filter(function(x){return !x.seed&&inArea(x)}).length;
+  var late=state.complaints.filter(function(x){return inArea(x)&&!isDone(x)&&now>dueOf(x)}).length;
   $('#home-stats').className='stats four';
-  $('#home-stats').innerHTML=stat(b.recv+userNew,t('st_month'))+stat(b.ontime+'%',t('st_ontime'))+stat(late,t('st_late'),late>0)+stat(b.vol,t('st_vol'));
+  $('#home-stats').innerHTML=stat(nfmt(b.recv+userNew),t('st_month'))+stat(b.ontime+'%',t('st_ontime'))+stat(late,t('st_late'),late>0)+stat(b.vol,t('st_vol'));
 }
 function stat(n,l,bad){return '<div class="stat"><span class="num tnum'+(bad?' bad':'')+'">'+esc(n)+'</span><span class="l">'+esc(l)+'</span></div>'}
 
@@ -3449,7 +3614,7 @@ function catChoices(){if(!rep.preset)return CAT_ORDER;var a=assetById(rep.preset
 function renderReport(){
   if(!rep||rep.mode!==state.mode)newRep();
   if(rep.done){renderDone(false);return}
-  $('#rep-area').textContent=t('area_'+state.mode);
+  $('#rep-area').textContent=areaLabel();
   var pa=rep.preset?assetById(rep.preset):null;
   $('#cat-legend').textContent=pa?t('s1_asset',{name:pa.name}):t('s1_legend');
   $('#cat-list').innerHTML=catChoices().map(function(k){var c=CATS[k];return '<label class="choice"><input type="radio" name="cat" value="'+k+'"'+(rep.cat===k?' checked':'')+'><span class="t">'+esc(t('cat_'+k))+'</span><span class="meta">'+(c.safety?'<span class="pill acc">'+ic('shield')+esc(t('safety'))+'</span>':'')+'<span class="pill">'+ic('clock')+esc(t('fix_in',{t:fmtHours(c.fix)}))+'</span></span></label>'}).join('');
@@ -3495,7 +3660,7 @@ function goStep(n){rep.step=n;showStep();var first=$('.step[data-step="'+n+'"] l
 function submitReport(){
   if(!validate(4))return;
   var now=Date.now(), assisted=$('#rep-assisted').checked, by=assisted?$('#rep-by').value:'citizen';
-  var seq=state.seq[state.mode]++, id=(state.mode==='urban'?'REACH-W13-':'REACH-GP-')+String(seq).padStart(6,'0');
+  var seq=state.seq[state.mode]++, id=(state.mode==='urban'?'REACH-'+wcode()+'-':'REACH-GP-')+String(seq).padStart(6,'0');
   var p=placeObj();
   var note={helpline:'n_helpline2',desk:'n_desk',volunteer:'n_byvol'}[by]||'';
   var c={id:id,mode:state.mode,cat:rep.cat,asset:rep.asset,place:p?p.name:'',by:by,created:now,status:'received',desc:$('#rep-desc').value.trim().slice(0,400),events:[{s:'received',t:now,k:note,v:null}]};
@@ -3523,7 +3688,7 @@ function renderDone(fresh){
 
 /* ---------- track ---------- */
 function renderTrack(){
-  var ex=state.mode==='urban'?['REACH-W13-000127','REACH-W13-000098','REACH-W13-000112','REACH-W13-000115']:['REACH-GP-000044','REACH-GP-000041'];
+  var ex;if(state.mode==='urban'){var cd=wcode(),lt=state.complaints.filter(function(c){return c.seed&&inArea(c)&&!isDone(c)&&Date.now()>dueOf(c)})[0],l2=['000098','000103','000109'].map(function(x){return 'REACH-'+cd+'-'+x}).filter(function(id){return !!findCase(id)})[0]||(lt?lt.id:'REACH-'+cd+'-000105');ex=['REACH-'+cd+'-000127',l2,'REACH-'+cd+'-000112','REACH-'+cd+'-000115']}else ex=['REACH-GP-000044','REACH-GP-000041'];$('#track-id').placeholder=state.mode==='urban'?'REACH-'+wcode()+'-000127':'REACH-GP-000044';
   $('#track-examples').innerHTML=ex.map(function(id){return '<button type="button" class="chip" data-open="'+id+'">'+id+'</button>'}).join('');
   var mine=state.complaints.filter(function(c){return !c.seed});
   $('#track-mine-wrap').hidden=!mine.length;
@@ -3640,7 +3805,7 @@ function renderPoints(){
 /* ---------- force ---------- */
 function renderForce(){
   $('#force-lead').textContent=t(state.mode==='urban'?'frc_lead_u':'frc_lead_r');
-  var fixed=state.complaints.filter(function(c){return c.mode===state.mode&&c.status==='fixed'});
+  var fixed=state.complaints.filter(function(c){return inArea(c)&&c.status==='fixed'});
   var tasks=fixed.map(function(c){return '<li><span>'+esc(t('task_verify',{id:c.id,cat:t('cat_'+c.cat),place:c.place}))+'</span><button type="button" class="btn btn-primary btn-sm" data-verify="'+esc(c.id)+'">'+ic('check')+esc(t('mark_verified'))+'</button></li>'}).join('');
   if(!fixed.length)tasks='<li><span class="hint">'+esc(t('no_tasks'))+'</span></li>';
   tasks+='<li><span>'+esc(t('task_desk'))+'</span><span class="pill">'+ic('clock')+'4-6 pm</span></li>';
@@ -3653,18 +3818,26 @@ function renderForce(){
 
 /* ---------- board ---------- */
 function renderBoard(){
-  var u=state.mode==='urban',b=BOARD[state.mode],now=Date.now();
-  $('#h-board').textContent=t(u?'brd_h1_u':'brd_h1_r');$('#board-lead').textContent=t(u?'brd_lead_u':'brd_lead_r');
-  var mine=state.complaints.filter(function(c){return c.mode===state.mode});
+  var u=state.mode==='urban',b=u?wardStats(state.ward):BOARD.rural,now=Date.now();
+  $('#h-board').textContent=t(u?'brd_h1_u':'brd_h1_r');$('#board-lead').textContent=u?t('brd_lead_u',{n:state.ward,name:wname()}):t('brd_lead_r');
+  var mine=state.complaints.filter(inArea);
   var late=mine.filter(function(c){return !isDone(c)&&now>dueOf(c)}).sort(function(a,c){return dueOf(a)-dueOf(c)});
   var newCount=mine.filter(function(c){return !c.seed}).length;
   var lateBy={};late.forEach(function(c){var ak=ownerFor(c.mode,c.cat,c.asset).ak;lateBy[ak]=(lateBy[ak]||0)+1});
-  var kpis='<div class="stats six">'+stat(b.recv+newCount,t('k_recv'))+stat(b.ack+'%',t('k_ack'))+stat(b.ontime+'%',t('k_ontime'))+stat(late.length,t('k_late'),late.length>0)+stat(b.sat+'%',t('k_sat'))+stat(b.reopen+'%',t('k_reopen'))+'</div>';
-  var rows=AGENCIES[state.mode].map(function(a){var lo=a.ontime<85;return '<tr><td><b>'+esc(a.name)+'</b></td><td class="tnum">'+a.recv+'</td><td class="bar"><div class="barwrap"><div class="track"><div class="fill'+(lo?' lo':'')+'" style="width:'+a.ontime+'%"></div></div><span class="tnum">'+a.ontime+'%</span></div></td><td class="tnum'+(lateBy[a.ak]?' late':'')+'">'+(lateBy[a.ak]||0)+'</td></tr>'}).join('');
+  var prof='';
+  if(u){var w=wardOf();prof='<div class="card stack" style="gap:12px"><div class="row" style="justify-content:space-between;gap:12px"><h2>'+esc(t('wp_h'))+'</h2><a class="btn btn-line btn-sm" href="#delhi">'+ic('grid')+'<span>'+esc(t('dl_cta_btn'))+'</span></a></div><dl class="kv">'+
+    '<dt>'+esc(t('wp_ward'))+'</dt><dd>'+esc(t('ward_no_name',{n:w[0],name:w[1]}))+'</dd>'+
+    '<dt>'+esc(t('wp_ac'))+'</dt><dd>'+esc(ACS[w[2]])+' · '+esc(t('wp_ac_no',{n:w[2]}))+'</dd>'+
+    '<dt>'+esc(t('wp_pop'))+'</dt><dd class="tnum">'+esc(nfmt(w[3]))+'</dd>'+
+    '<dt>'+esc(t('wp_sc'))+'</dt><dd class="tnum">'+esc(nfmt(w[4]))+' ('+esc(nfmt(Math.round(w[4]/w[3]*1000)/10))+'%)</dd>'+
+    '<dt>'+esc(t('wp_body'))+'</dt><dd>'+esc(t('wp_mcd'))+'</dd></dl><p class="hint">'+esc(t('wp_src'))+'</p></div>'}
+  var kpis='<div class="stats six">'+stat(nfmt(b.recv+newCount),t('k_recv'))+stat(b.ack+'%',t('k_ack'))+stat(b.ontime+'%',t('k_ontime'))+stat(late.length,t('k_late'),late.length>0)+stat(b.sat+'%',t('k_sat'))+stat(b.reopen+'%',t('k_reopen'))+'</div>';
+  var rows=(u?b.ag:AGENCIES.rural).map(function(a){var lo=a.ontime<85;return '<tr><td><b>'+esc(a.name)+'</b></td><td class="tnum">'+a.recv+'</td><td class="bar"><div class="barwrap"><div class="track"><div class="fill'+(lo?' lo':'')+'" style="width:'+a.ontime+'%"></div></div><span class="tnum">'+a.ontime+'%</span></div></td><td class="tnum'+(lateBy[a.ak]?' late':'')+'">'+(lateBy[a.ak]||0)+'</td></tr>'}).join('');
   var table='<div class="stack" style="gap:10px"><h2>'+esc(t('ag_h'))+'</h2><div class="tablewrap"><table><thead><tr><th scope="col">'+esc(t('ag_name'))+'</th><th scope="col">'+esc(t('ag_recv'))+'</th><th scope="col">'+esc(t('ag_ontime'))+'</th><th scope="col">'+esc(t('ag_late'))+'</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+  var cats=u?'<div class="stack" style="gap:10px"><h2>'+esc(t('ct_h'))+'</h2><div class="tablewrap"><table><thead><tr><th scope="col">'+esc(t('ct_cat'))+'</th><th scope="col">'+esc(t('ct_recv'))+'</th><th scope="col">'+esc(t('ct_ontime'))+'</th></tr></thead><tbody>'+b.cats.map(function(c){var lo=c.ontime<85;return '<tr><td>'+esc(t('cat_'+c.cat))+'</td><td class="tnum">'+c.recv+'</td><td class="bar"><div class="barwrap"><div class="track"><div class="fill'+(lo?' lo':'')+'" style="width:'+c.ontime+'%"></div></div><span class="tnum">'+c.ontime+'%</span></div></td></tr>'}).join('')+'</tbody></table></div></div>':'';
   var lrows=late.map(function(c){var li=lateInfo(c,now);return '<tr><td><button type="button" class="linkbtn mono" data-open="'+esc(c.id)+'">'+esc(c.id)+'</button></td><td>'+esc(t('cat_'+c.cat))+'</td><td class="late">'+esc(fmtDur(li.lateMs))+'</td><td>'+esc(li.who)+'</td></tr>'}).join('');
   var lateTbl='<div class="stack" style="gap:10px"><h2>'+esc(t('late_h'))+'</h2>'+(late.length?'<div class="tablewrap"><table><thead><tr><th scope="col">'+esc(t('l_id'))+'</th><th scope="col">'+esc(t('l_prob'))+'</th><th scope="col">'+esc(t('l_late'))+'</th><th scope="col">'+esc(t('l_with'))+'</th></tr></thead><tbody>'+lrows+'</tbody></table></div>':'<p class="note ok">'+esc(t('late_none'))+'</p>')+'</div>';
-  $('#board-body').innerHTML=kpis+table+lateTbl+'<p class="note plain">'+esc(t('targets'))+'</p>';
+  $('#board-body').innerHTML=prof+kpis+table+cats+lateTbl+'<p class="note plain">'+esc(t('targets'))+'</p>';
 }
 
 /* ---------- guided tour ---------- */
@@ -3672,12 +3845,13 @@ function setMode(m){if(state.mode!==m){state.mode=m;store.set('mode',m);mapSel=n
 var TOUR=[
  {v:'home',p:'tp0',n:'tn1',k:'t1',setup:function(){setMode('urban')}},
  {v:'report',p:'tp1',n:'tn2',k:'t2',setup:function(){setMode('urban');newRep();rep.cat='manhole';rep.place='blockb';rep.step=2},after:function(){var ob=$('#owner-box');if(ob&&ob.firstChild){try{ob.scrollIntoView({block:'center'})}catch(e){}}}},
- {v:'track',p:'tp1',n:'tn3',k:'t3',setup:function(){setMode('urban');pendingTrack='REACH-W13-000127'}},
- {v:'map',p:'tp1',n:'tn4',k:'t4',setup:function(){setMode('urban');mapSel='SL-W13-031';mapFilter='all';if(window.innerWidth<920)routeFocus='#panel-h'}},
- {v:'pg',p:'tp2',n:'tn5',k:'t5',setup:function(){setMode('urban');pgSel='PG-W13-0057';pgFromQR=true;var q=$('#pg-q');if(q)q.value='';if(window.innerWidth<920)routeFocus='#pg-h'}},
+ {v:'track',p:'tp1',n:'tn3',k:'t3',setup:function(){setMode('urban');pendingTrack='REACH-'+wcode()+'-000127'}},
+ {v:'map',p:'tp1',n:'tn4',k:'t4',setup:function(){setMode('urban');mapSel='SL-'+wcode()+'-031';mapFilter='all';if(window.innerWidth<920)routeFocus='#panel-h'}},
+ {v:'pg',p:'tp2',n:'tn5',k:'t5',setup:function(){setMode('urban');pgSel='PG-'+wcode()+'-0057';pgFromQR=true;var q=$('#pg-q');if(q)q.value='';if(window.innerWidth<920)routeFocus='#pg-h'}},
  {v:'points',p:'tp3',n:'tn6',k:'t6'},
  {v:'force',p:'tp4',n:'tn7',k:'t7',setup:function(){setMode('urban')}},
- {v:'board',p:'tp5',n:'tn8',k:'t8',setup:function(){setMode('urban')}}
+ {v:'board',p:'tp5',n:'tn8',k:'t8',setup:function(){setMode('urban')}},
+ {v:'delhi',p:'tp5',n:'tn9',k:'t9',setup:function(){setMode('urban');var q=$('#dl-q');if(q)q.value='';var a=$('#dl-ac');if(a)a.value='';var s=$('#dl-sort');if(s)s.value='late';dlShow=50}}
 ];
 var tourIdx=-1;
 function renderTourList(){var l=$('#tour-list');if(!l)return;l.innerHTML=TOUR.map(function(s,i){return '<li><button type="button" data-tour="'+i+'"><span class="n">'+(i+1)+'</span>'+esc(t(s.n))+'</button></li>'}).join('')}
@@ -3780,7 +3954,7 @@ function bind(){
   $('#track-form').addEventListener('submit',function(e){e.preventDefault();var v=$('#track-id').value;if(!v.trim()){$('#track-err').textContent=t('tr_none');$('#track-err').hidden=false;return}showCase(v)});
   // pg
   $('#pg-q').addEventListener('input',function(){renderPG()});
-  $('#pg-scan').addEventListener('click',function(){pgSel='PG-W13-0042';pgFromQR=true;$('#pg-q').value='';renderPG();var h=$('#pg-h');if(h)h.focus()});
+  $('#pg-scan').addEventListener('click',function(){pgSel='PG-'+wcode()+'-0042';pgFromQR=true;$('#pg-q').value='';renderPG();var h=$('#pg-h');if(h)h.focus()});
   // reset
   $('#reset-demo').addEventListener('click',function(){store.clear();stopReading();initState();rep=null;mapSel=null;pgSel=null;shownTrack=null;mapFilter='all';applyTools();applyI18n();render(cur);toast(t('reset_done'))});
   $('#t-qr').addEventListener('click',openQR);
@@ -3801,6 +3975,12 @@ function bind(){
     else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();tourPrev()}
     else if(e.key==='Escape'){tourEnd()}
   });
+  $('#ward-sel').addEventListener('change',function(){if(setWard(this.value)){renderHome();toast(t('ward_changed',{n:state.ward,name:wname()}))}});
+  $('#dl-q').addEventListener('input',function(){dlShow=50;renderDelhi()});
+  $('#dl-ac').addEventListener('change',function(){dlShow=50;renderDelhi()});
+  $('#dl-sort').addEventListener('change',function(){dlShow=50;renderDelhi()});
+  $('#dl-more').addEventListener('click',function(){dlShow+=50;renderDelhi();var f=$$('#dl-body tr')[dlShow-50];var fb=f&&f.querySelector('button');if(fb)try{fb.focus()}catch(e){}});
+  document.addEventListener('click',function(e){var wb=e.target.closest('[data-ward]');if(!wb)return;var wn=Number(wb.getAttribute('data-ward'));setWard(wn);toast(t('ward_changed',{n:wn,name:wname(wn)}));if(cur==='board')render('board');else location.hash='board'});
   window.addEventListener('resize',function(){if(tourIdx>=0)paintTour()});
   window.addEventListener('hashchange',route);
   setInterval(function(){if(document.hidden)return;var ae=document.activeElement;var inside=function(sel){return !!(ae&&ae.closest&&ae.closest(sel))};if(cur==='home'&&!inside('#hero-ticket'))renderHome();else if(cur==='track'&&shownTrack&&!inside('#track-result'))showCase(shownTrack,true);else if(cur==='board'&&!inside('#board-body'))renderBoard()},30000);
