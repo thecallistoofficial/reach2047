@@ -512,7 +512,21 @@ th{background:var(--surface-2);color:var(--ink-2);font-weight:700;letter-spacing
 /* ward picker and the all-wards board */
 .wardpick{display:inline-flex;align-items:center;gap:6px 10px;flex-wrap:wrap;min-width:0}
 .wardpick label{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.875rem;color:var(--ink-2)}
-.wardpick select{width:auto;max-width:100%;min-height:38px;padding:6px 10px;font-weight:600}
+.wcombo{position:relative;flex:1 1 240px;min-width:220px;max-width:340px}
+.wcombo input[type=text]{width:100%;min-height:40px;padding:6px 10px 6px 36px;font-weight:600}
+.wcombo input::placeholder{font-weight:400;color:var(--muted)}
+.wc-ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;display:inline-flex}
+.wc-ic svg{width:18px;height:18px}
+#ward-list{position:absolute;left:0;width:max(100%,380px);max-width:calc(100vw - 32px);top:calc(100% + 4px);z-index:30;margin:0;padding:4px 0;list-style:none;max-height:min(340px,55vh);overflow-y:auto;background:var(--surface);border:1px solid var(--field-line);border-radius:4px;box-shadow:0 8px 24px rgba(16,24,40,.16)}
+#ward-list li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 12px;cursor:pointer;font-size:.9375rem;line-height:1.35}
+#ward-list li .wn{font-weight:600;color:var(--ink)}
+#ward-list li .wa{font-size:.8125rem;color:var(--muted);white-space:nowrap}
+#ward-list li[aria-selected="true"]{background:var(--accent-soft)}
+#ward-list li[aria-selected="true"] .wn{color:var(--accent)}
+#ward-list li.cur .wn::after{content:" \2713";color:var(--ok)}
+#ward-list li.none{cursor:default;color:var(--muted)}
+#ward-list mark{background:#FFE58A;color:inherit;padding:0;border-radius:2px}
+@media (max-width:640px){.wcombo{max-width:none;flex-basis:100%}}
 .dlcta{display:flex;gap:12px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-left:4px solid var(--saffron)}
 .dlfilters{display:grid;gap:12px;grid-template-columns:minmax(0,2fr) minmax(0,1.5fr) minmax(0,1fr)}
 @media (max-width:760px){.dlfilters{grid-template-columns:1fr}}
@@ -572,7 +586,7 @@ th{background:var(--surface-2);color:var(--ink-2);font-weight:700;letter-spacing
     <div class="hero-main">
       <div class="area">
         <span class="pill" id="area-pill" hidden><span data-icon="pin"></span><span id="area-name"></span></span>
-        <div class="wardpick" id="ward-pick"><label for="ward-sel"><span data-icon="pin"></span><span data-i18n="ward_label">Your ward</span></label><select id="ward-sel"></select></div>
+        <div class="wardpick" id="ward-pick"><label for="ward-in"><span data-icon="pin"></span><span data-i18n="ward_label">Your ward</span></label><div class="wcombo"><span class="wc-ic" aria-hidden="true" data-icon="search"></span><input type="text" id="ward-in" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ward-list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><ul id="ward-list" role="listbox" hidden></ul></div><span class="sr-only" id="ward-count" aria-live="polite"></span></div>
         <div class="seg" role="group" aria-label="Area type" data-i18n-aria="mode_label">
           <button type="button" data-mode="urban" aria-pressed="true" data-i18n="mode_urban">City ward</button>
           <button type="button" data-mode="rural" aria-pressed="false" data-i18n="mode_rural">Village</button>
@@ -3260,7 +3274,8 @@ dl_cols_note:'Population is from Census 2011. Complaints, fixed on time and late
 k_wards:'MCD wards',k_pop:'Population (Census 2011)',k_crecv:'Complaints this month (demo)',k_contime:'Fixed on time (demo)',k_clate:'Late and escalated now (demo)',k_cvol:'Civic Force volunteers (40 a ward)',
 dl_src:'Sources: ward numbers and names, assembly constituencies and population are from the State Election Commission, Delhi (ward-wise population summary, 2022 delimitation of MCD wards). The New Delhi (NDMC) and Delhi Cantonment areas are run by separate bodies, so they are not in this list.',
 wp_h:'Ward profile',wp_ward:'Ward',wp_ac:'Assembly constituency',wp_ac_no:'No. {n}',wp_pop:'Population (Census 2011)',wp_sc:'Scheduled Caste population',wp_body:'Civic body',wp_mcd:'Municipal Corporation of Delhi',wp_src:'Source: State Election Commission, Delhi. All other figures on this page are demo data.',
-ct_h:'By problem type',ct_cat:'Problem',ct_recv:'Received',ct_ontime:'Fixed on time'
+ct_h:'By problem type',ct_cat:'Problem',ct_recv:'Received',ct_ontime:'Fixed on time',
+wc_ph:'Type a ward name or number',wc_none:'No ward found. Try another name or number.',wc_count:'{n} wards found',wc_list:'Wards of Delhi'
 },
 hi:{
 skip:'मुख्य सामग्री पर जाएँ',demo_tag:'प्रोटोटाइप',banner:'VBYLD 2027 के लिए · केवल डेमो डेटा · यह सरकारी सेवा नहीं है · आपकी लिखी कोई जानकारी इस ब्राउज़र से बाहर नहीं जाती',
@@ -3343,7 +3358,8 @@ dl_cols_note:'जनसंख्या जनगणना 2011 से है। 
 k_wards:'MCD के वार्ड',k_pop:'जनसंख्या (जनगणना 2011)',k_crecv:'इस महीने की शिकायतें (डेमो)',k_contime:'समय पर ठीक (डेमो)',k_clate:'अभी देरी में और ऊपर भेजी गई (डेमो)',k_cvol:'सिविक फोर्स वॉलंटियर्स (हर वार्ड में 40)',
 dl_src:'स्रोत: वार्ड के नंबर और नाम, विधानसभा क्षेत्र और जनसंख्या राज्य निर्वाचन आयोग, दिल्ली से हैं (वार्ड-वार जनसंख्या सारांश, MCD वार्डों का 2022 का परिसीमन)। नई दिल्ली (NDMC) और दिल्ली छावनी के इलाके अलग संस्थाएँ चलाती हैं, इसलिए वे इस सूची में नहीं हैं।',
 wp_h:'वार्ड की जानकारी',wp_ward:'वार्ड',wp_ac:'विधानसभा क्षेत्र',wp_ac_no:'नं. {n}',wp_pop:'जनसंख्या (जनगणना 2011)',wp_sc:'अनुसूचित जाति की जनसंख्या',wp_body:'नगर निकाय',wp_mcd:'दिल्ली नगर निगम',wp_src:'स्रोत: राज्य निर्वाचन आयोग, दिल्ली। इस पेज के बाकी आँकड़े डेमो डेटा हैं।',
-ct_h:'समस्या के प्रकार के अनुसार',ct_cat:'समस्या',ct_recv:'प्राप्त',ct_ontime:'समय पर ठीक'
+ct_h:'समस्या के प्रकार के अनुसार',ct_cat:'समस्या',ct_recv:'प्राप्त',ct_ontime:'समय पर ठीक',
+wc_ph:'वार्ड का नाम (अंग्रेज़ी में) या नंबर लिखें',wc_none:'कोई वार्ड नहीं मिला। दूसरा नाम या नंबर लिखें।',wc_count:'{n} वार्ड मिले',wc_list:'दिल्ली के वार्ड'
 }};
 
 /* ---------- data (demo) ---------- */
@@ -3483,9 +3499,44 @@ function setWard(n){
   if(changed){mapSel=null;pgSel=null;shownTrack=null;rep=null}
   return changed;
 }
+/* ward picker you can type into: matching wards appear as you type */
+function wardText(n){var w=wardOf(n);return w[0]+' · '+w[1]}
+var wcItems=[],wcIdx=-1;
+function wcQ(q){return String(q||'').trim().toLowerCase().replace(/^(ward|वार्ड)\s*/,'').replace(/\s+/g,' ')}
+function wcMatches(q){
+  q=wcQ(q);
+  if(!q)return WARDS.slice();
+  if(/^\d+$/.test(q))return WARDS.filter(function(w){return String(w[0]).indexOf(q)===0}).sort(function(a,b){return (String(b[0])===q)-(String(a[0])===q)||a[0]-b[0]});
+  var r=[[],[],[],[]];
+  WARDS.forEach(function(w){var nm=w[1].toLowerCase(),ac=ACS[w[2]].toLowerCase();
+    if(nm.indexOf(q)===0)r[0].push(w);else if((' '+nm.replace(/[-.]/g,' ')).indexOf(' '+q)>-1)r[1].push(w);else if(nm.indexOf(q)>-1)r[2].push(w);else if(ac.indexOf(q)>-1)r[3].push(w)});
+  return r[0].concat(r[1],r[2],r[3]);
+}
+function wcHl(s,q){var i=q?s.toLowerCase().indexOf(q):-1;return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length))}
+function wcRender(raw){
+  var inp=$('#ward-in'),ul=$('#ward-list'),q=wcQ(raw),num=/^\d+$/.test(q);
+  wcItems=wcMatches(raw);wcIdx=-1;
+  if(!q){for(var i=0;i<wcItems.length;i++)if(wcItems[i][0]===state.ward){wcIdx=i;break}}else if(wcItems.length)wcIdx=0;
+  ul.innerHTML=wcItems.length?wcItems.map(function(w,i){return '<li role="option" id="wo-'+w[0]+'" data-wn="'+w[0]+'" aria-selected="'+(i===wcIdx)+'"'+(w[0]===state.ward?' class="cur"':'')+'><span class="wn">'+(num?wcHl(String(w[0]),q):w[0])+' · '+(num?esc(w[1]):wcHl(w[1],q))+'</span><span class="wa">'+(num?esc(ACS[w[2]]):wcHl(ACS[w[2]],q))+'</span></li>'}).join(''):'<li class="none" aria-disabled="true">'+esc(t('wc_none'))+'</li>';
+  ul.hidden=false;inp.setAttribute('aria-expanded','true');
+  $('#ward-count').textContent=wcItems.length?t('wc_count',{n:wcItems.length}):t('wc_none');
+  wcMark(true);
+}
+function wcMark(center){
+  var inp=$('#ward-in'),ul=$('#ward-list');
+  $$('#ward-list li[role=option]').forEach(function(li,i){li.setAttribute('aria-selected',String(i===wcIdx))});
+  var a=wcIdx>=0?$('#wo-'+wcItems[wcIdx][0]):null;
+  if(!a){inp.removeAttribute('aria-activedescendant');if(center)ul.scrollTop=0;return}
+  inp.setAttribute('aria-activedescendant',a.id);
+  var top=a.offsetTop,bot=top+a.offsetHeight;
+  if(center)ul.scrollTop=Math.max(0,top-ul.clientHeight/2+a.offsetHeight/2);
+  else if(top<ul.scrollTop)ul.scrollTop=top;else if(bot>ul.scrollTop+ul.clientHeight)ul.scrollTop=bot-ul.clientHeight;
+}
+function wcClose(restore){var inp=$('#ward-in'),ul=$('#ward-list');ul.hidden=true;inp.setAttribute('aria-expanded','false');inp.removeAttribute('aria-activedescendant');if(restore)inp.value=wardText(state.ward)}
+function wcPick(n){var inp=$('#ward-in');wcClose(false);inp.value=wardText(n);if(setWard(n)){renderHome();toast(t('ward_changed',{n:state.ward,name:wname()}))}}
 function buildWardUI(){
-  var sel=$('#ward-sel');
-  if(sel){var html='',last=null;WARDS.forEach(function(w){if(w[2]!==last){if(last!==null)html+='</optgroup>';html+='<optgroup label="'+esc(t('ac_group',{n:w[2],name:ACS[w[2]]}))+'">';last=w[2]}html+='<option value="'+w[0]+'">'+esc(w[0]+' · '+w[1])+'</option>'});sel.innerHTML=html+'</optgroup>';sel.value=String(state.ward)}
+  var wi=$('#ward-in');
+  if(wi){wi.placeholder=t('wc_ph');$('#ward-list').setAttribute('aria-label',t('wc_list'));if(document.activeElement!==wi)wi.value=wardText(state.ward)}
   var ac=$('#dl-ac');
   if(ac){var v=ac.value,seen={},h2='<option value="">'+esc(t('dl_all_ac'))+'</option>';WARDS.forEach(function(w){if(!seen[w[2]]){seen[w[2]]=1;h2+='<option value="'+w[2]+'">'+esc(w[2]+' · '+ACS[w[2]])+'</option>'}});ac.innerHTML=h2;ac.value=v||''}
   var so=$('#dl-sort');
@@ -3583,7 +3634,7 @@ function render(v){$$('.area-eyebrow').forEach(function(el){el.textContent=areaL
 /* ---------- home ---------- */
 function renderHome(){
   var uu=state.mode==='urban',ww=wardOf();$('#area-name').textContent=areaLabel();$('#area-pill').hidden=uu;$('#ward-pick').hidden=!uu;
-  var wsel=$('#ward-sel');if(wsel&&document.activeElement!==wsel)wsel.value=String(state.ward);
+  var wsel=$('#ward-in');if(wsel&&document.activeElement!==wsel)wsel.value=wardText(state.ward);
   var wf=$('#ward-facts');wf.hidden=!uu;if(uu)wf.textContent=t('ward_facts',{ac:ACS[ww[2]],pop:nfmt(ww[3])});$('#dl-cta').hidden=!uu;
   $$('.seg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-mode')===state.mode))});
   var now=Date.now(), c=findCase(state.mode==='urban'?'REACH-'+wcode()+'-000127':'REACH-GP-000044');
@@ -3974,7 +4025,18 @@ function bind(){
     else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();tourPrev()}
     else if(e.key==='Escape'){tourEnd()}
   });
-  $('#ward-sel').addEventListener('change',function(){if(setWard(this.value)){renderHome();toast(t('ward_changed',{n:state.ward,name:wname()}))}});
+  var wi=$('#ward-in'),wl=$('#ward-list');
+  wi.addEventListener('focus',function(){wi.value='';wcRender('')});
+  wi.addEventListener('click',function(){if(wl.hidden){wi.value='';wcRender('')}});
+  wi.addEventListener('input',function(){wcRender(wi.value)});
+  wi.addEventListener('keydown',function(e){
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(wl.hidden){wcRender(wi.value);return}if(!wcItems.length)return;wcIdx=e.key==='ArrowDown'?Math.min(wcItems.length-1,wcIdx+1):Math.max(0,wcIdx-1);wcMark(false)}
+    else if(e.key==='Enter'){if(!wl.hidden&&wcIdx>=0){e.preventDefault();wcPick(wcItems[wcIdx][0])}}
+    else if(e.key==='Escape'){if(!wl.hidden){e.preventDefault();e.stopPropagation();wcClose(true)}}
+    else if(e.key==='Tab'){wcClose(true)}});
+  wi.addEventListener('blur',function(){setTimeout(function(){if(document.activeElement!==wi&&!wl.hidden)wcClose(true)},150)});
+  wl.addEventListener('mousedown',function(e){e.preventDefault()});
+  wl.addEventListener('click',function(e){var li=e.target.closest('li[data-wn]');if(li)wcPick(Number(li.getAttribute('data-wn')))});
   $('#dl-q').addEventListener('input',function(){dlShow=50;renderDelhi()});
   $('#dl-ac').addEventListener('change',function(){dlShow=50;renderDelhi()});
   $('#dl-sort').addEventListener('change',function(){dlShow=50;renderDelhi()});
